@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .word-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .word-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .audio-btn {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .audio-btn:hover {
+            color: #3b82f6;
+        }
+
+        .audio-btn:active {
+            transform: scale(0.9);
+        }
+
+        .pill {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-weight: 700;
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-6xl mx-auto mb-10 text-center">
+        <h1 class="text-4xl font-extrabold text-slate-800 mb-2 tracking-tight">Vocabulary Mastery</h1>
+        <p class="text-slate-500">Interactive study guide for advanced terminology</p>
+    </header>
+
+    <div id="vocab-container" class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards will be injected here -->
+    </div>
+
+    <script>
+        const words = [
+            { word: "abet", pos: "verb", meanings: ["To encourage, assist, aid, or support (especially in something wrong or unworthy)"], sentence: "He was arrested for attempting to abet the thief during the getaway." },
+            { word: "aver", pos: "verb", meanings: ["To affirm or declare confidently"], sentence: "The witness began to aver that he had seen the defendant at the scene." },
+            { word: "blatant", pos: "adjective", meanings: ["Noisy in a coarse, offensive way", "Obvious or conspicuous, especially in an unfavorable sense"], sentence: "The player's foul was a blatant attempt to stop the clock." },
+            { word: "broach", pos: "verb", meanings: ["To bring up or begin to talk about a subject", "To announce or introduce"], sentence: "It was difficult for her to broach the subject of a salary increase with her boss." },
+            { word: "buttress", pos: "verb / noun", meanings: ["(verb) To support, prop up, or strengthen", "(noun) A supporting structure"], sentence: "The lawyer used historical precedents to buttress his legal argument." },
+            { word: "carousal", pos: "noun", meanings: ["Noisy revelry or merrymaking, often involving heavy drinking"], sentence: "The neighbors complained about the loud carousal coming from the apartment next door." },
+            { word: "collate", pos: "verb", meanings: ["To compare critically in order to note differences or similarities", "To arrange in order"], sentence: "We need to collate all the data before we can publish the final report." },
+            { word: "connoisseur", pos: "noun", meanings: ["An expert qualified to make critical judgments, especially in the arts"], sentence: "As a connoisseur of fine wines, he could identify the vintage with just one sip." },
+            { word: "disconsolate", pos: "adjective", meanings: ["Deeply unhappy or dejected", "Without hope or comfort"], sentence: "The team was disconsolate after losing the championship in the final seconds." },
+            { word: "encumber", pos: "verb", meanings: ["To weigh down or burden", "To hinder or block"], sentence: "Don't encumber yourself with unnecessary luggage during your hike." },
+            { word: "foment", pos: "verb", meanings: ["To promote trouble or rebellion", "To stir up"], sentence: "The rebels tried to foment a revolution among the local villagers." },
+            { word: "grisly", pos: "adjective", meanings: ["Frightful, horrible, or ghastly"], sentence: "The detectives were shocked by the grisly details of the crime scene." },
+            { word: "herculean", pos: "adjective", meanings: ["Requiring great strength", "Very difficult to do"], sentence: "Cleaning out the flooded basement proved to be a herculean task." },
+            { word: "impassive", pos: "adjective", meanings: ["Showing no emotion", "Motionless"], sentence: "The guard remained impassive even as the crowd shouted insults at him." },
+            { word: "inauspicious", pos: "adjective", meanings: ["Unfavorable", "Suggesting bad luck"], sentence: "The dark clouds and heavy rain were an inauspicious start to the wedding day." },
+            { word: "incontrovertible", pos: "adjective", meanings: ["Unquestionable", "Beyond dispute"], sentence: "The DNA evidence provided incontrovertible proof of the suspect's innocence." },
+            { word: "nonplussed", pos: "adjective", meanings: ["Puzzled", "Unsure what to do"], sentence: "She was momentarily nonplussed by the unexpected question during the interview." },
+            { word: "opportune", pos: "adjective", meanings: ["Suitable or convenient", "Happening at the right time"], sentence: "The inheritance arrived at an opportune moment, just as he was facing bankruptcy." },
+            { word: "prolific", pos: "adjective", meanings: ["Highly productive", "Abundant"], sentence: "The prolific author wrote over fifty novels during her lifetime." },
+            { word: "rejoinder", pos: "noun", meanings: ["A reply, especially to a reply"], sentence: "His quick-witted rejoinder silenced his critics immediately." }
+        ];
+
+        function playAudio(word) {
+            const audio = new Audio(`${word}.mp3`);
+            audio.play().catch(e => {
+                console.error(`Audio file ${word}.mp3 not found.`, e);
+                // Fallback: visual feedback if file is missing
+                const btn = document.getElementById(`btn-${word}`);
+                btn.classList.add('text-red-500');
+                setTimeout(() => btn.classList.remove('text-red-500'), 1000);
+            });
+        }
+
+        const container = document.getElementById('vocab-container');
+
+        words.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'word-card bg-white border border-slate-200 rounded-2xl p-6 flex flex-col h-full shadow-sm';
+            
+            const posColor = item.pos.includes('verb') ? 'bg-blue-100 text-blue-700' : 
+                             item.pos.includes('adj') ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700';
+
+            const meaningsHtml = item.meanings.map((m, i) => `
+                <div class="flex gap-2 mb-2">
+                    <span class="text-slate-400 font-bold text-sm">${i + 1}.</span>
+                    <p class="text-slate-700 text-sm leading-relaxed">${m}</p>
+                </div>
+            `).join('');
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <h2 class="text-2xl font-bold text-slate-900 capitalize">${item.word}</h2>
+                            <i id="btn-${item.word}" class="fa-solid fa-volume-up audio-btn text-slate-400" onclick="playAudio('${item.word}')"></i>
+                        </div>
+                        <span class="pill ${posColor} mt-2 inline-block">${item.pos}</span>
+                    </div>
+                </div>
+                
+                <div class="flex-grow">
+                    <div class="mb-4">
+                        ${meaningsHtml}
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <p class="text-xs font-semibold text-slate-400 uppercase mb-1 tracking-wider">Example</p>
+                    <p class="text-slate-600 italic text-sm">"${item.sentence}"</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html>
